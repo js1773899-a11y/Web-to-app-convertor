@@ -40,3 +40,23 @@ generateProject('out', {
   orient: 'auto', keep: true, slug: NAME.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'webapp'
 }, icons);
 console.log('Project written to out/');
+// ---- WebView fixes for games and web apps ----
+const ktPath = require('path').join('out', 'app', 'src', 'main', 'java', ...PKG.split('.'), 'MainActivity.kt');
+let kt = fs.readFileSync(ktPath, 'utf8');
+const before = 'webView.webChromeClient = WebChromeClient()';
+if (!kt.includes(before)) throw new Error('Patch point not found in MainActivity.kt');
+kt = kt.replace(before, `webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
+                if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
+                    android.widget.Toast.makeText(this@MainActivity, "JS error: " + m.message(), android.widget.Toast.LENGTH_LONG).show()
+                }
+                return true
+            }
+        }
+        webView.settings.mediaPlaybackRequiresUserGesture = false
+        webView.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        webView.settings.javaScriptCanOpenWindowsAutomatically = true
+        webView.settings.userAgentString = webView.settings.userAgentString.replace("; wv", "")
+        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
+        WebView.setWebContentsDebuggingEnabled(true)`);
+fs.writeFileSync(ktPath, kt);
