@@ -1,5 +1,4 @@
-// Edit these four lines, then commit. GitHub builds the app from them.
-const SITE  = 'https://https://js1773899-a11y.github.io/TypingStars/';
+const SITE  = 'https://js1773899-a11y.github.io/TypingStars/';
 const NAME  = 'Typing Stars';
 const PKG   = 'com.webapp.mysite';
 const COLOR = '#2D4BFF';
