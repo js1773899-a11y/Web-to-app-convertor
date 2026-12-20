@@ -1,6 +1,6 @@
-const SITE  = 'https://js1773899-a11y.github.io/TypingStars/';
-const NAME  = 'Typing Stars';
-const PKG   = 'com.webapp.mysite16';
+const SITE  = 'https://js1773899-a11y.github.io/Ice-hockey-Splash/';
+const NAME  = 'Ice Hockey Splash';
+const PKG   = 'com.webapp.mysite01';
 const COLOR = '#2D4BFF';
 
 const fs = require('fs');
