@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -20,6 +21,9 @@ class MainActivity : AppCompatActivity() {
 
     private val startUrl = "https://example.com"
     private val keepLinksInApp = true
+    // Set to true for normal websites that should refresh when pulled down.
+    // Keep false for games and anything that uses touch/drag.
+    private val pullToRefresh = false
     private var showingError = false
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -27,7 +31,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         webView = WebView(this)
+        webView.overScrollMode = View.OVER_SCROLL_NEVER
         refresh = SwipeRefreshLayout(this).apply { addView(webView) }
+        refresh.isEnabled = pullToRefresh
         setContentView(refresh)
 
         webView.settings.apply {
@@ -61,11 +67,14 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 refresh.isRefreshing = false
+                // Keep pull-down available on the error page so people can retry
+                refresh.isEnabled = pullToRefresh || showingError
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) {
                     showingError = true
+                    refresh.isEnabled = true
                     refresh.isRefreshing = false
                     val html = "<html><body style='font-family:sans-serif;text-align:center;padding:48px 24px'>" +
                         "<h2>No connection</h2><p>Check your internet, then pull down to try again.</p></body></html>"
