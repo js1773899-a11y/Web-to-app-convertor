@@ -1,6 +1,6 @@
 const SITE  = 'https://js1773899-a11y.github.io/Ice-hockey-Splash/';
 const NAME  = 'Ice Hockey Splash';
-const PKG   = 'com.webapp.mysite01';
+const PKG   = 'com.webapp.mysite02';
 const COLOR = '#2D4BFF';
 
 const fs = require('fs');
